@@ -90,6 +90,31 @@ describe('normalizePost', () => {
       expect(result.agents).toHaveLength(2)
     })
 
+    it('canonicalizes agency role aliases before transport validation', () => {
+      const result = normalizePost({
+        type: 'office-status',
+        agents: [
+          { role: 'chief-of-staff', status: 'working' },
+          { role: 'creative-director', status: 'planning' },
+          { role: 'executive-producer', status: 'blocked' },
+        ],
+      })
+      expect(result.agents.map(agent => agent.role)).toEqual(['pm', 'designer', 'ops'])
+      expect(result.activeCount).toBe(3)
+    })
+
+    it('de-duplicates a built-in role and its agency alias after canonicalization', () => {
+      const result = normalizePost({
+        type: 'office-status',
+        agents: [
+          { role: 'pm', status: 'working' },
+          { role: 'chief-of-staff', status: 'blocked' },
+        ],
+      })
+      expect(result.agents).toHaveLength(1)
+      expect(result.agents[0]).toMatchObject({ role: 'pm', status: 'working' })
+    })
+
     it('filters out invalid roles', () => {
       const body = {
         type: 'office-status',

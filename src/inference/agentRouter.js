@@ -5,6 +5,7 @@
 
 import { VALID_STATUSES } from '../systems/constants.js'
 import { AGENT_CARRY_FIELDS } from '../utils/statusFields.js'
+import { getAgencyOfficeRole } from '../config/agency.js'
 
 const ROLE_KEYWORDS = {
   pm:       [/plan/i, /spec/i, /bootstrap/i, /manage/i, /schedule/i, /roadmap/i, /sprint/i, /standup/i, /priorit/i, /backlog/i],
@@ -97,12 +98,13 @@ export function routeExternalAgents(agents) {
   for (const entry of agents) {
     if (!entry || typeof entry !== 'object') continue
     let agentId = null
+    const explicitRole = getAgencyOfficeRole(entry.role) || entry.role
     // Recognize both bare ('dev') and composite ('feat-x~dev') role ids.
-    const hasExplicitRole = isExplicitRoleId(entry.role)
+    const hasExplicitRole = isExplicitRoleId(explicitRole)
 
     // Tier 1: explicit role
-    if (hasExplicitRole && !assigned.has(entry.role)) {
-      agentId = entry.role
+    if (hasExplicitRole && !assigned.has(explicitRole)) {
+      agentId = explicitRole
     }
 
     // Tier 2: keyword match — only when no explicit valid role was specified;

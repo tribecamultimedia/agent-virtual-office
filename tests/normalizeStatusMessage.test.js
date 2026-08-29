@@ -84,6 +84,17 @@ describe('normalizeStatusMessage', () => {
       expect(result.workflow.length).toBe(200)
     })
 
+    it('canonicalizes agency role aliases from untrusted browser channels', () => {
+      const result = normalizeStatusMessage({
+        type: 'office-status',
+        agents: [
+          { role: 'business-development', status: 'working' },
+          { role: 'research', status: 'working' },
+        ],
+      })
+      expect(result.agents.map(agent => agent.role)).toEqual(['dev', 'res'])
+    })
+
     it('M-1: validates mood against VALID_MOODS and strips unknown values', () => {
       const valid = normalizeStatusMessage({ type: 'office-status', agents: [], mood: 'rushing' })
       expect(valid.mood).toBe('rushing')

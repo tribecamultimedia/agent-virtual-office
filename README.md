@@ -114,6 +114,10 @@ npx github:KbWen/agent-virtual-office setup
 Open the browser tab it pops, and your agents are already at their desks. That's it — no backend, no
 database, no WebSocket.
 
+Building a small production agency? The **[five-agent agency preset](docs/guides/agency-setup.md)**
+adds Chief of Staff, Business Development, Research, Creative Director, and Executive Producer
+profiles plus deterministic task-routing scaffolding while reusing the existing office characters.
+
 <details>
 <summary>Prefer to clone, or want options?</summary>
 

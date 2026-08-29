@@ -15,6 +15,7 @@ import { routeExternalAgents, distributeFallbackCount, routeTaskToAgent } from '
 import { pushEventBatch, setMoodOverride, resetMood } from '../systems/moodEngine.js'
 import { VALID_ROLES, VALID_STATUSES, VALID_MOODS, EFFORT_LEVELS, STATUS_POLL_INTERVAL } from '../systems/constants.js'
 import { sanitizeCarryFields } from '../utils/statusFields.js'
+import { AGENCY_ROLE_ALIASES } from '../utils/statusContract.mjs'
 
 // ─── Message normalization ─────────────────────────────────────────────
 
@@ -51,12 +52,13 @@ function capStr(v) { return typeof v === 'string' ? v.slice(0, CAP) : null }
 // (slug capped) or null when the base role is invalid.
 function sanitizeRoleId(role) {
   if (typeof role !== 'string' || role.length === 0) return null
-  const sep = role.lastIndexOf('~')
+  const canonicalRole = AGENCY_ROLE_ALIASES[role] || role
+  const sep = canonicalRole.lastIndexOf('~')
   if (sep === -1) {
-    return VALID_ROLES.includes(role) ? role : null
+    return VALID_ROLES.includes(canonicalRole) ? canonicalRole : null
   }
-  const slug = role.slice(0, sep)
-  const base = role.slice(sep + 1)
+  const slug = canonicalRole.slice(0, sep)
+  const base = canonicalRole.slice(sep + 1)
   if (!slug || !VALID_ROLES.includes(base)) return null
   return `${slug.slice(0, SLUG_CAP)}~${base}`
 }

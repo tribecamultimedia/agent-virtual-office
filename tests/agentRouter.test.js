@@ -125,6 +125,25 @@ describe('routeExternalAgents', () => {
     expect(result[0].status).toBe('working')
   })
 
+  it('tier 1: maps agency role ids onto their existing office characters', () => {
+    const result = routeExternalAgents([
+      { role: 'chief-of-staff', status: 'working', task: 'Triage brief' },
+      { role: 'creative-director', status: 'working', task: 'Develop treatment' },
+      { role: 'executive-producer', status: 'blocked', task: 'Confirm crew' },
+    ])
+    expect(result.map(entry => entry.agentId)).toEqual(['pm', 'designer', 'ops'])
+  })
+
+  it('keeps collision handling when two agency entries map to the same office role', () => {
+    const result = routeExternalAgents([
+      { role: 'research', status: 'working' },
+      { role: 'research', status: 'working' },
+    ])
+    expect(result[0].agentId).toBe('res')
+    expect(result[1].agentId).not.toBe('res')
+    expect(new Set(result.map(entry => entry.agentId)).size).toBe(2)
+  })
+
   it('tier 2: routes by keyword when no explicit role', () => {
     // "deploy and monitor" → ops scores 2 (deploy + monitor), no other role matches both
     const result = routeExternalAgents([{ task: 'deploy and monitor the release', status: 'working' }])

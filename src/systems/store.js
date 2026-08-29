@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import characters from '../config/characters.json'
+import { resolveOfficeProfiles } from '../config/agency.js'
 import { HOME_POSITIONS, OVERFLOW_POSITIONS, OVERFLOW_SLOT_BY_XY, clampToFloor, avoidOverlap, visuallyOverlapping } from './movementSystem.js'
 import { randomBubble, setNameResolver, behaviorLabel, t as i18nT } from '../i18n'
 import { generateContextBubble } from './contextBubble'
@@ -269,25 +270,13 @@ const _mode = (() => {
 })()
 
 // ─── Custom agent profiles (cached — URL params don't change) ───
-// Supported via: ?agents=Alice:dev,Bob:qa  OR  window.__office_config__.agents
+// Supported via: ?preset=agency, ?agents=Alice:dev,Bob:qa, or window.__office_config__.agents
 const _customProfiles = (() => {
   if (typeof window === 'undefined') return {}
-  const profiles = {}
-  const cfg = window.__office_config__?.agents
-  if (cfg && typeof cfg === 'object') {
-    for (const [id, override] of Object.entries(cfg)) {
-      profiles[id] = { name: override.name, color: override.color }
-    }
-  }
-  const params = new URLSearchParams(window.location.search)
-  const agentsParam = params.get('agents')
-  if (agentsParam) {
-    for (const entry of agentsParam.split(',')) {
-      const [name, role] = entry.split(':').map(s => s.trim())
-      if (name && role) profiles[role] = { name, ...(profiles[role] || {}) }
-    }
-  }
-  return profiles
+  return resolveOfficeProfiles({
+    search: window.location.search,
+    configAgents: window.__office_config__?.agents,
+  })
 })()
 
 // ─── Activity log helpers ───

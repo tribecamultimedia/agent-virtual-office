@@ -23,6 +23,13 @@
 // stay byte-identical to the pre-#122 definitions (constants.js exported plain arrays);
 // this refactor changes the definition SITE only, never runtime behavior.
 export const VALID_ROLES    = ['pm', 'arch', 'dev', 'qa', 'ops', 'res', 'gate', 'designer']
+export const AGENCY_ROLE_ALIASES = Object.freeze({
+  'chief-of-staff': 'pm',
+  'business-development': 'dev',
+  research: 'res',
+  'creative-director': 'designer',
+  'executive-producer': 'ops',
+})
 export const VALID_STATUSES = ['idle', 'working', 'blocked', 'done', 'planning', 'awaiting-approval']
 export const VALID_MOODS    = ['normal', 'rushing', 'frustrated', 'stuck', 'smooth', 'intense', 'idle']
 export const MAX_MOOD_DURATION = 3_600_000  // 1 hour in ms
@@ -104,6 +111,11 @@ export function normalizePost(body) {
   if (body.type === 'office-status') {
     const seen = new Set()
     const agents = (Array.isArray(body.agents) ? body.agents : [])
+      .map(a => {
+        if (!a || typeof a !== 'object') return a
+        const role = AGENCY_ROLE_ALIASES[a.role] || a.role
+        return role === a.role ? a : { ...a, role }
+      })
       .filter(a => {
         if (!a || typeof a !== 'object') return false
         // Role is the agent's IDENTITY — no safe fallback for an unknown role, so an
